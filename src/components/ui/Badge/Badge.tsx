@@ -1,7 +1,7 @@
 import type { BadgeColor, BadgeProps, BadgeVariant } from "./Badge.types";
 
 const baseClasses =
-  "inline-flex items-center rounded-full px-3 py-1 text-xs font-semibold";
+  "inline-flex items-center rounded-full px-3 py-1";
 
 const filledClasses: Record<BadgeColor, string> = {
   blue: "bg-site-blue text-site-on-blue",

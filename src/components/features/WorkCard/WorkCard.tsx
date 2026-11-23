@@ -1,8 +1,12 @@
 import { ArrowRight } from "lucide-react";
 
-import { Button } from "@/components/ui";
+import { Badge, Button } from "@/components/ui";
 
 import { workAreaConfig } from "@/data/workAreaConfig";
+
+import { formatTagLabel } from "@/utils/formatTagLabel";
+
+import { getTagColor } from "@/utils/getTagColor";
 
 import type { WorkCardProps } from "./WorkCard.types";
 
@@ -49,7 +53,6 @@ export function WorkCard({
           p-6
         "
       >
-        {/* //! METADATI */}
         <div
           className="
             flex
@@ -69,29 +72,20 @@ export function WorkCard({
             {work.year}
           </span>
 
-          {work.areas.map((workArea) => (
-            <span
-              key={workArea}
-              className="
-                rounded-full
-                border
-                border-site-border
-                bg-site-surface-alt
-                px-2.5
-                py-1
+          {work.areas.map((workArea) => {
+            const area = workAreaConfig[workArea];
 
-                text-xs
-                font-medium
-                leading-none
-                text-site-muted
-              "
-            >
-              {
-                workAreaConfig[workArea]
-                  .label
-              }
-            </span>
-          ))}
+            return (
+              <Badge
+                key={workArea}
+                color={area.color}
+                variant="filled"
+                className="text-xs tracking-wider uppercase"
+              >
+                {area.label}
+              </Badge>
+            );
+          })}
         </div>
 
         <h3
@@ -116,7 +110,38 @@ export function WorkCard({
           {work.description}
         </p>
 
-        <div className="mt-auto pt-6">
+        <div
+          className="
+            mt-auto
+            border-t
+            border-site-border
+            pt-5
+          "
+        >
+          {work.tags && work.tags.length > 0 && (
+            <div
+              className="
+      mb-5
+      flex
+      flex-wrap
+      gap-2
+    "
+            >
+              {work.tags.map((tag) => (
+                <Badge
+                  key={tag}
+                  color={getTagColor(tag)}
+                  variant="outlined"
+                  className="text-xs"
+                >
+                  <span className="sr-only">Tag: {formatTagLabel(tag)}</span>
+
+                  <span aria-hidden="true">#{tag}</span>
+                </Badge>
+              ))}
+            </div>
+          )}
+
           <Button
             type="button"
             variant="secondary"
@@ -126,11 +151,7 @@ export function WorkCard({
             onClick={() => onOpen(work)}
           >
             Approfondisci
-
-            <ArrowRight
-              size={16}
-              aria-hidden="true"
-            />
+            <ArrowRight size={16} aria-hidden="true" />
           </Button>
         </div>
       </div>

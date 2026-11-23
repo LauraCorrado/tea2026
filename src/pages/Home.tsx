@@ -18,7 +18,7 @@ import testProgetto2 from "@/assets/images/decorative/testProgetto2.webp";
 import testProgetto3 from "@/assets/images/decorative/testProgetto3.webp";
 const ISO9001_CERTIFICATE_URL =
   "/documents/certification/certificate_15387_TEA_SRL_2024.pdf";
-const GENDER_EQUALITY_CERTIFICATE_URL = "/documents/certification/PROVA.pdf";
+const GENDER_EQUALITY_CERTIFICATE_URL = "/documents/certification/pdr_certificato_TEA2026.pdf";
 
 export function Home() {
   const navigate = useNavigate();

@@ -1,11 +1,14 @@
-import { useMemo, useState } from "react";
-
-import { ArchiveFilters, Timeline } from "@/components/features";
+import { useMemo, useEffect, useState } from "react";
+import { getTagColor } from "@/utils/getTagColor";
+import { formatTagLabel } from "@/utils/formatTagLabel";
+import { ArchiveFilters, Timeline, WorkCard } from "@/components/features";
 
 import {
+  Badge,
   Button,
   Container,
   EmptyState,
+  Modal,
   PageHero,
   Section,
   SectionHeader,
@@ -13,212 +16,85 @@ import {
 } from "@/components/ui";
 
 import testHero from "@/assets/images/decorative/testHero.webp";
-import testProgetto2 from "@/assets/images/decorative/testProgetto2.webp";
 
-/* //! DATI TEMPORANEI */
+import {
+  workAreaOptions,
+  works,
+  workStats,
+  workYearOptions,
+} from "@/data/works";
+import { workAreaConfig } from "@/data/workAreaConfig";
 
-const stats = [
-  {
-    id: "lorem",
-    value: 120,
-    suffix: "+",
-    label: "Lorem ipsum",
-    description: "Dolor sit amet",
-  },
-  {
-    id: "ipsum",
-    value: 65,
-    suffix: "+",
-    label: "Ipsum dolor",
-    description: "Consectetur adipiscing",
-  },
-  {
-    id: "dolor",
-    value: 30,
-    suffix: "+",
-    label: "Dolor sit",
-    description: "Sed do eiusmod",
-  },
-  {
-    id: "amet",
-    value: 18,
-    suffix: "+",
-    label: "Amet lorem",
-    description: "Tempor incididunt",
-  },
-  {
-    id: "elit",
-    value: 12,
-    suffix: "+",
-    label: "Lorem elit",
-    description: "Ut labore",
-  },
-];
+import type { Work } from "@/types/work";
 
-const works = [
-  {
-    id: "work-1",
-    title: "Lorem ipsum dolor sit amet",
-    year: 2026,
-    area: "fruizione-accessibile",
-    client: "Lorem ipsum",
-    description:
-      "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.",
-    image: {
-      src: testProgetto2,
-      alt: "",
-    },
-  },
-  {
-    id: "work-2",
-    title: "Consectetur adipiscing elit",
-    year: 2025,
-    area: "imaging-multispettrale",
-    client: "Dolor sit amet",
-    description:
-      "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Ut enim ad minim veniam, quis nostrud exercitation ullamco.",
-    image: {
-      src: testHero,
-      alt: "",
-    },
-  },
-  {
-    id: "work-3",
-    title: "Sed do eiusmod tempor",
-    year: 2024,
-    area: "edutainment-gamification",
-    client: "Consectetur lorem",
-    description:
-      "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Duis aute irure dolor in reprehenderit in voluptate.",
-    image: {
-      src: testProgetto2,
-      alt: "",
-    },
-  },
-  {
-    id: "work-4",
-    title: "Incididunt ut labore",
-    year: 2023,
-    area: "consulenza-statistica",
-    client: "Ipsum dolor",
-    description:
-      "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Excepteur sint occaecat cupidatat non proident.",
-    image: {
-      src: testHero,
-      alt: "",
-    },
-  },
-  {
-    id: "work-5",
-    title: "Ut enim ad minim veniam",
-    year: 2022,
-    area: "fruizione-accessibile",
-    client: "Lorem amet",
-    description:
-      "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Quis autem vel eum iure reprehenderit.",
-    image: {
-      src: testProgetto2,
-      alt: "",
-    },
-  },
-  {
-    id: "work-6",
-    title: "Quis nostrud exercitation",
-    year: 2021,
-    area: "imaging-multispettrale",
-    client: "Dolor ipsum",
-    description:
-      "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Nemo enim ipsam voluptatem quia voluptas.",
-    image: {
-      src: testHero,
-      alt: "",
-    },
-  },
-  {
-    id: "work-7",
-    title: "Ullamco laboris nisi",
-    year: 2020,
-    area: "edutainment-gamification",
-    client: "Amet lorem",
-    description:
-      "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Neque porro quisquam est qui dolorem ipsum.",
-    image: {
-      src: testProgetto2,
-      alt: "",
-    },
-  },
-  {
-    id: "work-8",
-    title: "Duis aute irure dolor",
-    year: 2019,
-    area: "consulenza-statistica",
-    client: "Ipsum amet",
-    description:
-      "Lorem ipsum dolor sit amet, consectetur adipiscing elit. At vero eos et accusamus et iusto odio dignissimos.",
-    image: {
-      src: testHero,
-      alt: "",
-    },
-  },
-];
-
-const areaOptions = [
-  {
-    value: "fruizione-accessibile",
-    label: "Lorem ipsum",
-  },
-  {
-    value: "imaging-multispettrale",
-    label: "Dolor sit amet",
-  },
-  {
-    value: "edutainment-gamification",
-    label: "Consectetur",
-  },
-  {
-    value: "consulenza-statistica",
-    label: "Adipiscing elit",
-  },
-];
-
-const yearOptions = Array.from(new Set(works.map((item) => item.year)))
-  .sort((a, b) => b - a)
-  .map((year) => ({
-    value: String(year),
-    label: String(year),
-  }));
+const WORKS_BATCH_SIZE = 12;
 
 export function Works() {
   const [search, setSearch] = useState("");
   const [area, setArea] = useState("");
   const [year, setYear] = useState("");
+  const [activeWork, setActiveWork] = useState<Work | null>(null);
+  const [visibleCount, setVisibleCount] =
+  useState(WORKS_BATCH_SIZE);
 
   const hasActiveFilters = search.trim() !== "" || area !== "" || year !== "";
 
   const filteredWorks = useMemo(() => {
-    const normalizedSearch = search.trim().toLowerCase();
+    const searchTerms = search
+      .trim()
+      .toLowerCase()
+      .replaceAll("#", "")
+      .split(/\s+/)
+      .filter(Boolean);
 
     return works.filter((work) => {
       const searchableText = [
         work.title,
         work.description,
         work.client,
-        work.area,
+
+        ...work.areas,
+
+        ...work.areas.map((workArea) => workAreaConfig[workArea].label),
+
+        ...(work.tags ?? []),
+
+        ...(work.tags ?? []).map(formatTagLabel),
+
         String(work.year),
       ]
+        .filter(Boolean)
         .join(" ")
         .toLowerCase();
 
       const matchesSearch =
-        !normalizedSearch || searchableText.includes(normalizedSearch);
+        searchTerms.length === 0 ||
+        searchTerms.every((term) => searchableText.includes(term));
 
-      const matchesArea = !area || work.area === area;
+      const matchesArea =
+        !area || work.areas.some((workArea) => workArea === area);
 
       const matchesYear = !year || String(work.year) === year;
 
       return matchesSearch && matchesArea && matchesYear;
     });
   }, [area, search, year]);
+
+const visibleWorks =
+  filteredWorks.slice(
+    0,
+    visibleCount,
+  );
+
+const hasMoreWorks =
+  visibleCount <
+  filteredWorks.length;
+
+  useEffect(() => {
+  setVisibleCount(
+    WORKS_BATCH_SIZE,
+  );
+}, [search, area, year]);
 
   function clearFilters() {
     setSearch("");
@@ -280,7 +156,7 @@ export function Works() {
                 lg:grid-cols-5
               "
             >
-              {stats.map((stat) => (
+              {workStats.map((stat) => (
                 <StatCounter
                   key={stat.id}
                   value={stat.value}
@@ -324,10 +200,10 @@ export function Works() {
             onSearchChange={setSearch}
             area={area}
             onAreaChange={setArea}
-            areaOptions={areaOptions}
+            areaOptions={workAreaOptions}
             year={year}
             onYearChange={setYear}
-            yearOptions={yearOptions}
+            yearOptions={workYearOptions}
           />
 
           {hasActiveFilters && (
@@ -367,90 +243,135 @@ export function Works() {
           ) : (
             <div
               className="
-                mt-10
-                grid
-                gap-6
+      mt-10
+      grid
+      gap-6
 
-                md:grid-cols-2
-                xl:grid-cols-3
-              "
+      md:grid-cols-2
+      xl:grid-cols-3
+    "
             >
-              {filteredWorks.map((work) => (
-                <article
-                  key={work.id}
-                  className="
-                    overflow-hidden
-                    rounded-2xl
-                    border
-                    border-site-border
-                    bg-site-surface
-                  "
-                >
-                  <div
-                    className="
-                      aspect-4/3
-                      overflow-hidden
-                    "
-                  >
-                    <img
-                      src={work.image.src}
-                      alt=""
-                      loading="lazy"
-                      className="
-                        h-full
-                        w-full
-                        object-cover
-                      "
-                    />
-                  </div>
-
-                  <div className="p-6">
-                    <div
-                      className="
-                        flex
-                        items-center
-                        justify-between
-                        gap-4
-                        text-sm
-                      "
-                    >
-                      <span
-                        className="
-                          font-semibold
-                          text-site-blue
-                        "
-                      >
-                        {work.year}
-                      </span>
-
-                      <span className="text-site-soft">Lorem ipsum</span>
-                    </div>
-
-                    <h3
-                      className="
-                        mt-3
-                        text-xl
-                        font-semibold
-                        text-site-text
-                      "
-                    >
-                      {work.title}
-                    </h3>
-
-                    <p
-                      className="
-                        mt-3
-                        line-clamp-3
-                        leading-relaxed
-                        text-site-muted
-                      "
-                    >
-                      {work.description}
-                    </p>
-                  </div>
-                </article>
+              {visibleWorks.map((work) => (
+                <WorkCard key={work.id} work={work} onOpen={setActiveWork} />
               ))}
             </div>
+          )}
+
+          {hasMoreWorks && (
+  <div
+    className="
+      mt-10
+      flex
+      justify-center
+    "
+  >
+    <Button
+      type="button"
+      variant="secondary"
+      color="blue"
+      onClick={() =>
+        setVisibleCount(
+          (current) =>
+            current +
+            WORKS_BATCH_SIZE,
+        )
+      }
+    >
+      Carica altri lavori
+    </Button>
+  </div>
+)}
+
+          {/* //! MODALE LAVORO */}
+          {activeWork && (
+            <Modal
+              open
+              onClose={() => setActiveWork(null)}
+              title={activeWork.title}
+              period={activeWork.period ?? String(activeWork.year)}
+              description={activeWork.description}
+              image={activeWork.image}
+              gallery={activeWork.images}
+              size="lg"
+            >
+              {/* //! MACRO AREE */}
+              <div
+                className="
+    mt-6
+    flex
+    flex-wrap
+    gap-2
+  "
+                role="group"
+                aria-label="Aree del progetto"
+              >
+                {activeWork.areas.map((workArea) => {
+                  const area = workAreaConfig[workArea];
+
+                  return (
+                    <Badge key={workArea} color={area.color} variant="filled" className="text-xs tracking-wider uppercase">
+                      {area.label}
+                    </Badge>
+                  );
+                })}
+              </div>
+
+              {/* //! TAG */}
+              {activeWork.tags && activeWork.tags.length > 0 && (
+                <div
+                  className="
+        mt-4
+        flex
+        flex-wrap
+        gap-2
+      "
+                  role="group"
+                  aria-label="Tag del progetto"
+                >
+                  {activeWork.tags.map((tag) => (
+                    <Badge
+                      key={tag}
+                      color={getTagColor(tag)}
+                      variant="outlined" className="text-sm"
+                    >
+                      <span className="sr-only">
+                        Tag: {formatTagLabel(tag)}
+                      </span>
+
+                      <span aria-hidden="true">#{tag}</span>
+                    </Badge>
+                  ))}
+                </div>
+              )}
+
+              {/* //! COMMITTENTE */}
+              {activeWork.client && (
+                <div className="mt-6">
+                  <p
+                    className="
+        text-xs
+        font-semibold
+        uppercase
+        tracking-[0.16em]
+        text-site-soft
+      "
+                  >
+                    Committente
+                  </p>
+
+                  <p
+                    className="
+        mt-1
+        text-sm
+        font-medium
+        text-site-muted
+      "
+                  >
+                    {activeWork.client}
+                  </p>
+                </div>
+              )}
+            </Modal>
           )}
         </Container>
       </Section>

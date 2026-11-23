@@ -1,14 +1,20 @@
 import type { WorkArea } from "@/types/workArea";
 
+export interface WorkImage {
+  src: string;
+  alt: string;
+  caption?: string;
+}
+
 export interface Work {
   id: string;
   title: string;
   year: number;
+  period?: string;
   areas: WorkArea[];
-  client: string;
+  tags?: string[];
+  client?: string;
   description: string;
-  image: {
-    src: string;
-    alt: string;
-  };
+  image: WorkImage;
+  images?: WorkImage[];
 }
