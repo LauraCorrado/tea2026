@@ -5,6 +5,7 @@ export interface ArchiveFilterOption {
 
 export interface ArchiveFiltersProps {
     search: string;
+    searchLabel?: string;
     onSearchChange: (value: string) => void;
 
     area?: string;

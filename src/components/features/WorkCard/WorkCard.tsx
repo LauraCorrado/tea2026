@@ -1,11 +1,8 @@
 import { ArrowRight } from "lucide-react";
 
 import { Badge, Button } from "@/components/ui";
-
 import { workAreaConfig } from "@/data/workAreaConfig";
-
 import { formatTagLabel } from "@/utils/formatTagLabel";
-
 import { getTagColor } from "@/utils/getTagColor";
 
 import type { WorkCardProps } from "./WorkCard.types";
@@ -13,6 +10,7 @@ import type { WorkCardProps } from "./WorkCard.types";
 export function WorkCard({
   work,
   onOpen,
+  showBadges = true,
   className = "",
   ...props
 }: WorkCardProps) {
@@ -72,20 +70,21 @@ export function WorkCard({
             {work.year}
           </span>
 
-          {work.areas.map((workArea) => {
-            const area = workAreaConfig[workArea];
+          {showBadges &&
+            work.areas.map((workArea) => {
+              const area = workAreaConfig[workArea];
 
-            return (
-              <Badge
-                key={workArea}
-                color={area.color}
-                variant="filled"
-                className="text-xs tracking-wider uppercase"
-              >
-                {area.label}
-              </Badge>
-            );
-          })}
+              return (
+                <Badge
+                  key={workArea}
+                  color={area.color}
+                  variant="filled"
+                  className="text-xs tracking-wider uppercase"
+                >
+                  {area.label}
+                </Badge>
+              );
+            })}
         </div>
 
         <h3
@@ -113,46 +112,52 @@ export function WorkCard({
         <div
           className="
             mt-auto
-            border-t
-            border-site-border
             pt-5
           "
         >
-          {work.tags && work.tags.length > 0 && (
-            <div
-              className="
-      mb-5
-      flex
-      flex-wrap
-      gap-2
-    "
-            >
-              {work.tags.map((tag) => (
-                <Badge
-                  key={tag}
-                  color={getTagColor(tag)}
-                  variant="outlined"
-                  className="text-xs"
-                >
-                  <span className="sr-only">Tag: {formatTagLabel(tag)}</span>
-
-                  <span aria-hidden="true">#{tag}</span>
-                </Badge>
-              ))}
-            </div>
-          )}
-
-          <Button
-            type="button"
-            variant="secondary"
-            color="blue"
-            size="sm"
-            className="gap-2"
-            onClick={() => onOpen(work)}
+          <div
+            className="
+              border-t
+              border-site-border
+              pt-5
+            "
           >
-            Approfondisci
-            <ArrowRight size={16} aria-hidden="true" />
-          </Button>
+            {showBadges && work.tags && work.tags.length > 0 && (
+              <div
+                className="
+                    mb-5
+                    flex
+                    flex-wrap
+                    gap-2
+                  "
+              >
+                {work.tags.map((tag) => (
+                  <Badge
+                    key={tag}
+                    color={getTagColor(tag)}
+                    variant="outlined"
+                    className="text-xs"
+                  >
+                    <span className="sr-only">Tag: {formatTagLabel(tag)}</span>
+
+                    <span aria-hidden="true">#{tag}</span>
+                  </Badge>
+                ))}
+              </div>
+            )}
+
+            <Button
+              type="button"
+              variant="secondary"
+              color="blue"
+              size="sm"
+              className="gap-2"
+              onClick={() => onOpen(work)}
+            >
+              Approfondisci
+              <ArrowRight size={16} aria-hidden="true" />
+            </Button>
+          </div>
         </div>
       </div>
     </article>

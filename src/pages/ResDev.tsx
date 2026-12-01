@@ -3,7 +3,7 @@ import { Link } from "react-router";
 import testHero from "@/assets/images/decorative/testHero.webp";
 import testProgetto2 from "@/assets/images/decorative/testProgetto2.webp";
 
-import { PatentAccordion } from "@/components/features";
+import { PatentAccordion, WorkArchive } from "@/components/features";
 
 import {
   Button,
@@ -19,6 +19,12 @@ import {
   trademarks,
   type IndustrialPropertyItem,
 } from "@/data/industrialPropertyItems";
+
+import { works } from "@/data/works";
+
+const experimentalWorks = works.filter((work) =>
+  work.tags?.includes("Sperimentazione"),
+);
 
 interface PropertyAccordionGridProps {
   items: IndustrialPropertyItem[];
@@ -69,7 +75,7 @@ export function ResDev() {
         overlay="blue"
       />
 
-      <Section variant="alternative" reveal="up">
+      <Section variant="default" reveal="up">
         <Container>
           <div
             className="
@@ -176,6 +182,34 @@ export function ResDev() {
           </div>
         </Container>
       </Section>
+
+      <WorkArchive
+        id="progetti-ricerca"
+        items={experimentalWorks}
+        eyebrow="Archivio Ricerca & Sviluppo"
+        variant="alternative"
+        title="Sperimentazioni"
+        description="TEA conduce attività di sperimentazione nel settore dei beni culturali, realizzando indagini e acquisizioni direttamente presso le sedi degli enti interessati."
+        searchLabel="Cerca una sperimentazione"
+        emptyTitle="Nessuna sperimentazione trovata"
+        loadMoreLabel="Carica altre sperimentazioni"
+        showBadges={false}
+      >
+        <p
+          className="
+      mt-6
+      max-w-3xl
+      text-lg
+      leading-relaxed
+      text-site-muted
+    "
+        >
+          Dal 2015 al 2021 TEA ha condotto indagini multispettrali non invasive
+          anche nell’ambito del corso di Informatica applicata ai beni
+          culturali, tenuto presso la Scuola di Alta Formazione dell’ICPAL di
+          Roma.
+        </p>
+      </WorkArchive>
 
       <Section id="brevetti" variant="default" reveal="up">
         <Container>

@@ -1,8 +1,10 @@
+import { useId } from "react";
 import { SearchInput, Select } from "@/components/ui";
 import type { ArchiveFiltersProps } from "./ArchiveFilters.types";
 
 export function ArchiveFilters({
   search,
+  searchLabel = "Cerca un nostro lavoro",
   onSearchChange,
 
   area,
@@ -15,6 +17,8 @@ export function ArchiveFilters({
 
   className = "",
 }: ArchiveFiltersProps) {
+  const id = useId();
+
   return (
     <div
       className={`
@@ -27,7 +31,8 @@ export function ArchiveFilters({
       `}
     >
       <SearchInput
-        label="Cerca un nostro lavoro"
+        id={`${id}-search`}
+        label={searchLabel}
         value={search}
         onChange={onSearchChange}
         placeholder="Inizia a digitare..."
@@ -35,6 +40,7 @@ export function ArchiveFilters({
 
       {areaOptions && onAreaChange && (
         <Select
+          id={`${id}-area`}
           label="Filtra per ambito"
           options={areaOptions}
           value={area ?? ""}
@@ -45,6 +51,7 @@ export function ArchiveFilters({
 
       {yearOptions && onYearChange && (
         <Select
+          id={`${id}-year`}
           label="Filtra per anno"
           options={yearOptions}
           value={year ?? ""}

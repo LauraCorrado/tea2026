@@ -10,3 +10,4 @@ export * from "./InteractiveHero"
 export * from "./ArchiveFilters"
 export * from "./AboutHero"
 export * from "./WorkCard"
+export * from "./WorkArchive";
