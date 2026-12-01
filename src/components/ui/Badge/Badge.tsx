@@ -9,6 +9,7 @@ const filledClasses: Record<BadgeColor, string> = {
   orange: "bg-site-orange text-site-on-orange",
   red: "bg-site-red text-site-on-red",
   black: "bg-site-neutral text-site-on-neutral",
+  gray: "bg-[#71717b] text-white"
 };
 
 const outlinedClasses: Record<BadgeColor, string> = {
@@ -17,6 +18,7 @@ const outlinedClasses: Record<BadgeColor, string> = {
   orange: "border border-site-orange text-site-orange",
   red: "border border-site-red text-site-red",
   black: "border border-site-neutral text-site-neutral",
+  gray: "border border-[#71717b] text-[#71717b]"
 };
 
 const variantClasses: Record<BadgeVariant, Record<BadgeColor, string>> = {

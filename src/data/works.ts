@@ -67,9 +67,7 @@ export const works: Work[] = [
     year: 2027,
     period: "NOVEMBRE 2025 – OTTOBRE 2027",
     areas: [
-      "fruizione-accessibile",
-      "edutainment-gamification",
-      "consulenza-statistica",
+      "fruizione-accessibile"
     ],
     tags: [
       "CulturalHeritageTechnologies",
@@ -1289,6 +1287,9 @@ export const works: Work[] = [
     areas: [
       "consulenza-statistica",
     ],
+    tags: [
+      "GIS&WebGIS"
+    ],
     client: "Camera di Commercio Industria, Agricoltura e Artigianato della provincia di Catanzaro",
     description: "Aggiornamento",
     image: placeholderImages[2],
@@ -1335,6 +1336,9 @@ export const works: Work[] = [
     period: "OTTOBRE – DICEMBRE 2000",
     areas: [
       "consulenza-statistica",
+    ],
+    tags: [
+      "GIS&WebGIS"
     ],
     client: "Camera di Commercio Industria, Agricoltura e Artigianato della provincia di Catanzaro (Convenzione del 13 ottobre 2000)",
     description: "Realizzazione di una indagine sulle opportunità di localizzazione industriale nei comuni della provincia di Catanzaro e creazione di sito web (in visione all'indirizzo: www.cz.camcom.it)",
