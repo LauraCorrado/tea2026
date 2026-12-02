@@ -17,8 +17,8 @@ import testProgetto1 from "@/assets/images/decorative/testProgetto1.webp";
 import testProgetto2 from "@/assets/images/decorative/testProgetto2.webp";
 import testProgetto3 from "@/assets/images/decorative/testProgetto3.webp";
 const ISO9001_CERTIFICATE_URL =
-  "/documents/certification/certificate_15387_TEA_SRL_2024.pdf";
-const GENDER_EQUALITY_CERTIFICATE_URL = "/documents/certification/pdr_certificato_TEA2026.pdf";
+  `${import.meta.env.BASE_URL}documents/certification/certificate_15387_TEA_SRL_2024.pdf`;
+const GENDER_EQUALITY_CERTIFICATE_URL = `${import.meta.env.BASE_URL}documents/certification/pdr_certificato_TEA2026.pdf`;
 
 export function Home() {
   const navigate = useNavigate();
@@ -26,7 +26,7 @@ export function Home() {
   return (
     <>
       <InteractiveHero
-        videoSrc="/videos/testRec.mp4" // * DA MODIFICARE CON VIDEO CORRETTO
+        videoSrc={`${import.meta.env.BASE_URL}videos/testRec.mp4`} // * DA MODIFICARE CON VIDEO CORRETTO
         videoPoster={testHero}
         eyebrow="Territorio, Economia, Ambiente e Arte"
         title="Storie da scoprire"
@@ -108,7 +108,7 @@ export function Home() {
               <Button
                 color="blue"
                 variant="secondary"
-                onClick={() => navigate("/res-dev#patents")}
+                onClick={() => navigate("/res-dev#brevetti")}
               >
                 I nostri brevetti
               </Button>

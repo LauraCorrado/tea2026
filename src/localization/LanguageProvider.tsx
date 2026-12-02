@@ -1,19 +1,11 @@
-import { createContext, useEffect, useState, type ReactNode } from "react";
-
-export type LanguageCode = "it" | "en";
-
-interface LanguageContextValue {
-  language: LanguageCode;
-  setLanguage: (language: LanguageCode) => void;
-}
+import { useEffect, useState, type ReactNode } from "react";
+import { LanguageContext, type LanguageCode } from "./LanguageContext";
 
 interface LanguageProviderProps {
   children: ReactNode;
 }
 
 const STORAGE_KEY = "tea-language";
-
-export const LanguageContext = createContext<LanguageContextValue | null>(null);
 
 export function LanguageProvider({ children }: LanguageProviderProps) {
   const [language, setLanguage] = useState<LanguageCode>(() => {
@@ -41,5 +33,5 @@ export function LanguageProvider({ children }: LanguageProviderProps) {
     >
       {children}
     </LanguageContext.Provider>
-  );
+  )
 }

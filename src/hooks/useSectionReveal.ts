@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 
-import { useAccessibility } from "@/hooks/useAccessibility";
+import { useReducedMotion } from "@/hooks/useReducedMotion";
 
 interface UseSectionRevealOptions {
     enabled?: boolean;
@@ -13,72 +13,32 @@ export function useSectionReveal({
     threshold = 0.12,
     rootMargin = "0px 0px 10% 0px",
 }: UseSectionRevealOptions = {}) {
-    const { settings } = useAccessibility();
+    const reduceMotion = useReducedMotion();
     const sectionRef = useRef<HTMLElement | null>(null);
-    const [isVisible, setIsVisible] = useState(!enabled);
+    const [hasRevealed, setHasRevealed] = useState(false);
+    const supportsObserver = typeof IntersectionObserver !== "undefined";
+
+    const isVisible = !enabled || reduceMotion || !supportsObserver || hasRevealed;
 
     useEffect(() => {
-        if (!enabled) {
-            setIsVisible(true);
-            return;
-        }
-
-        const mediaQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
-
-        const revealImmediately = () => {
-            if (settings.reduceMotion || mediaQuery.matches) {
-                setIsVisible(true);
-                return true;
-            }
-
-            return false;
-        };
-
-        if (revealImmediately()) {
-            return;
-        }
-
         const element = sectionRef.current;
 
-        if (!element || !("IntersectionObserver" in window)) {
-            setIsVisible(true);
-            return;
-        }
+        if (!enabled || hasRevealed || !supportsObserver || !element) return;
 
         const observer = new IntersectionObserver(
             ([entry]) => {
-                if (!entry.isIntersecting) {
-                    return;
-                }
+                if (!entry.isIntersecting) return;
 
-                setIsVisible(true);
+                setHasRevealed(true);
                 observer.disconnect();
             },
-            {
-                threshold,
-                rootMargin,
-            },
+            { threshold, rootMargin },
         );
 
         observer.observe(element);
 
-        const handleMotionPreferenceChange = (event: MediaQueryListEvent) => {
-            if (event.matches) {
-                setIsVisible(true);
-                observer.disconnect();
-            }
-        };
+        return () => observer.disconnect();
+    }, [enabled, hasRevealed, supportsObserver, rootMargin, threshold]);
 
-        mediaQuery.addEventListener("change", handleMotionPreferenceChange);
-
-        return () => {
-            observer.disconnect();
-            mediaQuery.removeEventListener("change", handleMotionPreferenceChange);
-        };
-    }, [enabled, rootMargin, settings.reduceMotion, threshold]);
-
-    return {
-        sectionRef,
-        isVisible,
-    };
+    return { sectionRef, isVisible };
 }

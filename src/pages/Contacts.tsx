@@ -625,7 +625,7 @@ export function Contacts() {
                     Acconsento al trattamento dei dati personali secondo quanto
                     indicato nella{" "}
                     <a
-                      href="/privacy-policy"
+                      href={`${import.meta.env.BASE_URL}privacy-policy`}
                       className="
                         text-site-blue
                         underline-offset-4
@@ -1158,7 +1158,7 @@ export function Contacts() {
                     Dichiaro di aver preso visione dell’informativa sul
                     trattamento dei dati personali contenuta nella{" "}
                     <a
-                      href="/privacy-policy"
+                      href={`${import.meta.env.BASE_URL}privacy-policy`}
                       className="
                   text-site-blue
                   underline-offset-4

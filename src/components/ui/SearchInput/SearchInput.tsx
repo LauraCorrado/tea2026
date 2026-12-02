@@ -7,6 +7,7 @@ export function SearchInput({
   onChange,
   onClear,
   onSubmit,
+  onKeyDown,
   helperText,
   placeholder = "Cerca...",
   label,
@@ -56,6 +57,19 @@ export function SearchInput({
           type="search"
           value={value}
           onChange={(event) => onChange(event.target.value)}
+          onKeyDown={(event) => {
+  onKeyDown?.(event);
+
+  if (
+    !event.defaultPrevented &&
+    !event.nativeEvent.isComposing &&
+    event.key === "Enter" &&
+    onSubmit
+  ) {
+    event.preventDefault();
+    onSubmit(value);
+  }
+}}
           placeholder={placeholder}
           className="
             h-11
