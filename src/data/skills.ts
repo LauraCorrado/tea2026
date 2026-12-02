@@ -29,18 +29,6 @@ export const competences = [
     },
 
     {
-        id: "cultural-heritage-technologies",
-        title: "Cultural Heritage Technologies",
-        description:
-            "Tecnologie applicate alla conservazione e alla valorizzazione del patrimonio culturale, dalle indagini diagnostiche non invasive al restauro virtuale e alla progettazione di nuove modalità di fruizione.",
-        color: "orange",
-        image: {
-            src: testProgetto3,
-            alt: "Tecnologie applicate al patrimonio culturale",
-        },
-    },
-
-    {
         id: "project-management",
         title: "Project Management",
         description:
@@ -49,6 +37,30 @@ export const competences = [
         image: {
             src: testHero,
             alt: "Coordinamento e gestione di progetto",
+        },
+    },
+
+    {
+        id: "web-development",
+        title: "Web Development",
+        description:
+            "Progettazione e sviluppo di siti e web app accessibili, responsive e conformi agli standard, con particolare attenzione alla fruibilità tramite tecnologie assistive e alla valorizzazione dei contenuti.",
+        color: "green",
+        image: {
+            src: testHero,
+            alt: "Sviluppo di siti e piattaforme web",
+        },
+    },
+
+    {
+        id: "cultural-heritage-technologies",
+        title: "Cultural Heritage Technologies",
+        description:
+            "Tecnologie applicate alla conservazione e alla valorizzazione del patrimonio culturale, dalle indagini diagnostiche non invasive al restauro virtuale e alla progettazione di nuove modalità di fruizione.",
+        color: "orange",
+        image: {
+            src: testProgetto3,
+            alt: "Tecnologie applicate al patrimonio culturale",
         },
     },
 
@@ -69,22 +81,10 @@ export const competences = [
         title: "Visual Storytelling",
         description:
             "Progettazione di narrazioni visive e multimediali capaci di raccontare progetti, opere, luoghi e altri contenuti in maniera coinvolgente e immediata.",
-        color: "green",
+        color: "blue",
         image: {
             src: testProgetto2,
             alt: "Narrazione attraverso immagini e contenuti multimediali",
-        },
-    },
-
-    {
-        id: "web-development",
-        title: "Web Development",
-        description:
-            "Progettazione e sviluppo di siti e web app accessibili, responsive e conformi agli standard, con particolare attenzione alla fruibilità tramite tecnologie assistive e alla valorizzazione dei contenuti.",
-        color: "blue",
-        image: {
-            src: testHero,
-            alt: "Sviluppo di siti e piattaforme web",
         },
     },
 
@@ -93,7 +93,7 @@ export const competences = [
         title: "Interactive Media Development",
         description:
             "Sviluppo di applicazioni multimediali interattive, applicativi desktop e mobile e serious game, che trasformano contenuti culturali, educativi e scientifici in modalità di fruizione attive e coinvolgenti.",
-        color: "orange",
+        color: "red",
         image: {
             src: testProgetto3,
             alt: "Esperienze digitali interattive e gamification",
@@ -105,7 +105,7 @@ export const competences = [
         title: "Digital Fabrication",
         description:
             "Trasformazione di modelli e progetti digitali in oggetti fisici attraverso tecnologie di fabbricazione digitale, integrando progettazione, prototipazione e processi produttivi automatizzati.",
-        color: "blue",
+        color: "green",
         image: {
             src: testProgetto1,
             alt: "Fabbricazione digitale e prototipazione",
@@ -117,7 +117,7 @@ export const competences = [
         title: "Artigianato artistico",
         description:
             "Lavorazioni manuali e competenze artigianali applicate alla realizzazione di elementi, supporti e manufatti personalizzati, utilizzando tecniche tradizionali e progettazione contemporanea.",
-        color: "red",
+        color: "orange",
         image: {
             src: testProgetto2,
             alt: "Lavorazione artigianale di materiali e manufatti",

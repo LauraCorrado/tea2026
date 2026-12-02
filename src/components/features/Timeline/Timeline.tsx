@@ -374,7 +374,6 @@ export function Timeline({
         <Modal
           open
           onClose={() => setActiveItem(null)}
-          eyebrow="Timeline"
           title={activeItem.title}
           period={String(activeItem.year)}
           description={activeItem.description}

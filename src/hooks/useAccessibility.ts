@@ -1,6 +1,6 @@
 import { useContext } from "react";
 
-import { AccessibilityContext } from "@/accessibility/AccessibilityProvider";
+import { AccessibilityContext } from "@/accessibility/AccessibilityContext";
 
 export function useAccessibility() {
     const context = useContext(AccessibilityContext);

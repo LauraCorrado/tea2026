@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 
-import { useAccessibility } from "@/hooks/useAccessibility";
+import { useReducedMotion } from "@/hooks/useReducedMotion";
 
 import type { StatCounterProps } from "./StatCounter.types";
 
@@ -14,65 +14,52 @@ export function StatCounter({
   className = "",
   ...props
 }: StatCounterProps) {
-  const { settings } = useAccessibility();
-
+  const reduceMotion = useReducedMotion();
   const rootRef = useRef<HTMLDivElement>(null);
-  const hasAnimated = useRef(false);
+  const progressRef = useRef(0);
+  const [progress, setProgress] = useState(0);
+  const supportsObserver = typeof IntersectionObserver !== "undefined";
+  const showFinalValue = reduceMotion || !supportsObserver || duration <= 0;
 
-  const [currentValue, setCurrentValue] = useState(0);
+  const easedProgress = 1 - Math.pow(1 - progress, 3);
+  const currentValue = showFinalValue
+    ? value
+    : Math.round(value * easedProgress);
 
   useEffect(() => {
     const element = rootRef.current;
 
-    if (!element) return;
-
-    const prefersReducedMotion = window.matchMedia(
-      "(prefers-reduced-motion: reduce)",
-    ).matches;
-
-    if (settings.reduceMotion || prefersReducedMotion) {
-      setCurrentValue(value);
-      hasAnimated.current = true;
-
-      return;
-    }
+    if (!element || showFinalValue || progressRef.current >= 1) return;
 
     let frameId = 0;
-
-    function startAnimation() {
-      if (hasAnimated.current) return;
-
-      hasAnimated.current = true;
-
-      const startTime = performance.now();
-
-      function animate(time: number) {
-        const elapsed = time - startTime;
-
-        const progress = Math.min(elapsed / duration, 1);
-
-        const easedProgress = 1 - Math.pow(1 - progress, 3);
-
-        setCurrentValue(Math.round(value * easedProgress));
-
-        if (progress < 1) {
-          frameId = requestAnimationFrame(animate);
-        }
-      }
-
-      frameId = requestAnimationFrame(animate);
-    }
 
     const observer = new IntersectionObserver(
       ([entry]) => {
         if (!entry.isIntersecting) return;
 
-        startAnimation();
         observer.disconnect();
+
+        const initialProgress = progressRef.current;
+        const startTime = performance.now();
+
+        function animate(time: number) {
+          const elapsed = Math.max(0, time - startTime);
+          const nextProgress = Math.min(
+            initialProgress + elapsed / duration,
+            1,
+          );
+
+          progressRef.current = nextProgress;
+          setProgress(nextProgress);
+
+          if (nextProgress < 1) {
+            frameId = requestAnimationFrame(animate);
+          }
+        }
+
+        frameId = requestAnimationFrame(animate);
       },
-      {
-        threshold: 0.35,
-      },
+      { threshold: 0.35 },
     );
 
     observer.observe(element);
@@ -81,7 +68,7 @@ export function StatCounter({
       observer.disconnect();
       cancelAnimationFrame(frameId);
     };
-  }, [duration, settings.reduceMotion, value]);
+  }, [duration, showFinalValue]);
 
   return (
     <div

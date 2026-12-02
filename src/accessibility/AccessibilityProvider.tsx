@@ -1,10 +1,11 @@
 import {
-  createContext,
   useEffect,
   useLayoutEffect,
   useState,
   type ReactNode,
 } from "react";
+
+import { AccessibilityContext } from "./AccessibilityContext";
 
 import { defaultAccessibilitySettings } from "./accessibility.defaults";
 
@@ -19,24 +20,6 @@ import {
 } from "./accessibility.storage";
 
 import type { AccessibilitySettings } from "./accessibility.types";
-
-interface AccessibilityContextValue {
-  settings: AccessibilitySettings;
-
-  activePreset: AccessibilityPresetName | null;
-
-  updateSetting: <K extends keyof AccessibilitySettings>(
-    key: K,
-    value: AccessibilitySettings[K],
-  ) => void;
-
-  resetSettings: () => void;
-
-  togglePreset: (preset: AccessibilityPresetName) => void;
-}
-
-export const AccessibilityContext =
-  createContext<AccessibilityContextValue | null>(null);
 
 interface AccessibilityProviderProps {
   children: ReactNode;

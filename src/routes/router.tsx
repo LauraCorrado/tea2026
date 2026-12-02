@@ -100,4 +100,7 @@ export const router = createBrowserRouter([
   },
 
   playgroundRoute,
-]);
+],
+{
+  basename: import.meta.env.BASE_URL,
+});

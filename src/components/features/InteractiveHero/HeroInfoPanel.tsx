@@ -102,7 +102,7 @@ export function HeroInfoPanel({ area, onClose }: HeroInfoPanelProps) {
         <div className="mt-7">
           <Button
             as="a"
-            href={area.href}
+            href={`${import.meta.env.BASE_URL}${area.href.replace(/^\/+/, "")}`}
             color={area.color}
             size="md"
             className="gap-2"

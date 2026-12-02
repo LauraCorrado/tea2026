@@ -56,7 +56,7 @@ const contactNavigation = [
 /*
  * Per ora non inserisco posizioni fittizie
  */
-// const jobOpenings: JobOpening[] = [];
+//const jobOpenings: JobOpening[] = [];
 const jobOpenings: JobOpening[] = [
   {
     id: "jr-frontend-developer",
@@ -64,10 +64,10 @@ const jobOpenings: JobOpening[] = [
     description:
       "La risorsa collaborerà alla progettazione e allo sviluppo di interfacce web responsive e accessibili, contribuendo alla realizzazione di siti, applicazioni e prodotti digitali.",
     location: "Catanzaro",
-    salaryRange: "22.000 €",
+    salaryRange: "28.000 €",
     ccnlLevel: "CCNL Terziario – Livello 3",
     contract: "Tempo determinato con possibilità di rinnovo",
-    schedule: "Part-time, 24 ore settimanali",
+    schedule: "Part-time, 32 ore settimanali",
     workMode: "Modalità ibrida o concordabile in base alle esigenze",
     skills: [
       "React e TypeScript",
@@ -124,7 +124,7 @@ const fieldClasses = `
 const faqItems = [
   {
     id: "inizio-progetto",
-    question: "Da dove si parte quando ci proponi un progetto?",
+    question: "Da dove si parte quando vi proponiamo un progetto?",
     answer:
       "Ci racconti l’esigenza, il contesto e l’obiettivo. Da lì valutiamo insieme quali competenze e soluzioni possono essere più adatte.",
   },
@@ -625,7 +625,7 @@ export function Contacts() {
                     Acconsento al trattamento dei dati personali secondo quanto
                     indicato nella{" "}
                     <a
-                      href="/privacy-policy"
+                      href={`${import.meta.env.BASE_URL}privacy-policy`}
                       className="
                         text-site-blue
                         underline-offset-4
@@ -989,8 +989,8 @@ export function Contacts() {
                   </>
                 ) : (
                   <>
-                    Non trovi una posizione adatta al tuo profilo? Inviaci il
-                    tuo curriculum e raccontaci brevemente le tue competenze!
+                    Inviaci il
+                    tuo curriculum e raccontaci brevemente le tue competenze
                   </>
                 )}
               </p>
@@ -1158,7 +1158,7 @@ export function Contacts() {
                     Dichiaro di aver preso visione dell’informativa sul
                     trattamento dei dati personali contenuta nella{" "}
                     <a
-                      href="/privacy-policy"
+                      href={`${import.meta.env.BASE_URL}privacy-policy`}
                       className="
                   text-site-blue
                   underline-offset-4
@@ -1224,7 +1224,7 @@ export function Contacts() {
         <Container>
           <SectionHeader
             title="Domande frequenti"
-            description="Alcune informazioni utili per capire come nasce e come sviluppiamo le collaborazioni"
+            description="Alcune informazioni utili per capire come lavoriamo e come sviluppiamo le collaborazioni"
             align="center"
           />
 

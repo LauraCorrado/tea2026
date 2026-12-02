@@ -5,7 +5,8 @@ export type BadgeColor =
     | "green"
     | "orange"
     | "red"
-    | "black";
+    | "black"
+    | "gray"
 
 export type BadgeVariant =
     | "filled"

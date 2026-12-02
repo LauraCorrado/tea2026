@@ -1,9 +1,15 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { useLocation, useNavigate } from "react-router";
 
 import { AboutHero, CaseStudyCard } from "@/components/features";
 
-import { Button, Container, Modal, Section, SectionHeader } from "@/components/ui";
+import {
+  Button,
+  Container,
+  Modal,
+  Section,
+  SectionHeader,
+} from "@/components/ui";
 
 import { aboutHeroSlides } from "@/data/aboutHeroSlides";
 import { DEFAULT_AREA, macroAreas } from "@/data/macroAreas";
@@ -56,15 +62,8 @@ export function About() {
   const location = useLocation();
   const navigate = useNavigate();
 
-  const [activeAreaId, setActiveAreaId] = useState<WorkArea>(() =>
-    getAreaFromHash(location.hash),
-  );
-
-    const [projectOpen, setProjectOpen] = useState(false);
-
-  useEffect(() => {
-    setActiveAreaId(getAreaFromHash(location.hash));
-  }, [location.hash]);
+  const activeAreaId = getAreaFromHash(location.hash);
+  const [projectOpen, setProjectOpen] = useState(false);
 
   const activeArea =
     macroAreas.find((area) => area.id === activeAreaId) ??
@@ -77,26 +76,23 @@ export function About() {
   const activeAreaConfig = workAreaConfig[activeArea.id];
 
   function selectArea(areaId: WorkArea) {
-  setProjectOpen(false);
-  setActiveAreaId(areaId);
+    setProjectOpen(false);
 
-  navigate(
-    {
-      pathname: location.pathname,
-      hash: areaId,
-    },
-    {
-      replace: true,
-    },
-  );
-}
+    navigate(
+      {
+        pathname: location.pathname,
+        hash: areaId,
+      },
+      {
+        replace: true,
+      },
+    );
+  }
 
   return (
     <>
-      {/* //! HERO */}
       <AboutHero slides={aboutHeroSlides} />
 
-      {/* //! MACRO-AREE */}
       <Section variant="default" reveal="up">
         <Container>
           <SectionHeader
@@ -124,10 +120,7 @@ export function About() {
 
               const config = workAreaConfig[area.id];
 
-              const buttonColorClass =
-                areaButtonClasses[
-                  config.color as keyof typeof areaButtonClasses
-                ];
+              const buttonColorClass = areaButtonClasses[config.color];
 
               return (
                 <button
@@ -165,7 +158,6 @@ export function About() {
             })}
           </div>
 
-          {/* //! AREA ATTIVA */}
           <div id="macro-area-content" aria-live="polite">
             {activeArea.details.map((detail, i) => {
               const imageLeft = detail.imagePosition === "left";
@@ -185,7 +177,6 @@ export function About() {
           lg:gap-14
         "
                   >
-                    {/* TESTO */}
                     <div
                       className={`
     space-y-6
@@ -236,7 +227,6 @@ export function About() {
                       )}
                     </div>
 
-                    {/* IMMAGINE */}
                     <div
                       className={`
             overflow-hidden
@@ -277,79 +267,76 @@ export function About() {
         </Container>
       </Section>
 
-      {/* //! CASI STUDIO */}
       <Section variant="alternative" reveal="left">
         <Container>
           <SectionHeader eyebrow={activeAreaConfig.label} title="Caso studio" />
 
           <CaseStudyCard
-  image={activeArea.caseStudy.image}
-  title={activeArea.caseStudy.title}
-  description={activeArea.caseStudy.description}
-  action={
-    <Button
-      variant="secondary"
-      color={activeAreaConfig.color}
-      size="sm"
-      onClick={() => setProjectOpen(true)}
-    >
-      Approfondisci
-    </Button>
-  }
-/>
-<Modal
-  open={projectOpen}
-  onClose={() => setProjectOpen(false)}
-  eyebrow={
-    activeArea.caseStudy.modal.eyebrow ??
-    activeAreaConfig.label
-  }
-  title={activeArea.caseStudy.title}
-  period={activeArea.caseStudy.modal.period}
-  description={activeArea.caseStudy.modal.description}
-  image={activeArea.caseStudy.modal.image}
-  gallery={activeArea.caseStudy.modal.gallery}
-  size="lg"
-  actions={
-    activeArea.caseStudy.modal.actions?.length ? (
-      <>
-        {activeArea.caseStudy.modal.actions.map((action) =>
-          action.external ? (
-            <Button
-              key={action.to}
-              as="a"
-              href={action.to}
-              target="_blank"
-              rel="noopener noreferrer"
-              color={activeAreaConfig.color}
-            >
-              {action.label}
-            </Button>
-          ) : (
-            <Button
-              key={action.to}
-              color={activeAreaConfig.color}
-              onClick={() => {
-                setProjectOpen(false);
-                navigate(action.to);
-              }}
-            >
-              {action.label}
-            </Button>
-          ),
-        )}
-      </>
-    ) : undefined
-  }
->
-  {activeArea.caseStudy.modal.content && (
-    <p>{activeArea.caseStudy.modal.content}</p>
-  )}
-</Modal>
+            image={activeArea.caseStudy.image}
+            title={activeArea.caseStudy.title}
+            description={activeArea.caseStudy.description}
+            action={
+              <Button
+                variant="secondary"
+                color={activeAreaConfig.color}
+                size="sm"
+                onClick={() => setProjectOpen(true)}
+              >
+                Approfondisci
+              </Button>
+            }
+          />
+          <Modal
+            open={projectOpen}
+            onClose={() => setProjectOpen(false)}
+            eyebrow={
+              activeArea.caseStudy.modal.eyebrow ?? activeAreaConfig.label
+            }
+            title={activeArea.caseStudy.title}
+            period={activeArea.caseStudy.modal.period}
+            description={activeArea.caseStudy.modal.description}
+            image={activeArea.caseStudy.modal.image}
+            gallery={activeArea.caseStudy.modal.gallery}
+            size="lg"
+            actions={
+              activeArea.caseStudy.modal.actions?.length ? (
+                <>
+                  {activeArea.caseStudy.modal.actions.map((action) =>
+                    action.external ? (
+                      <Button
+                        key={action.to}
+                        as="a"
+                        href={action.to}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        color={activeAreaConfig.color}
+                      >
+                        {action.label}
+                      </Button>
+                    ) : (
+                      <Button
+                        key={action.to}
+                        color={activeAreaConfig.color}
+                        onClick={() => {
+                          setProjectOpen(false);
+                          navigate(action.to);
+                        }}
+                      >
+                        {action.label}
+                      </Button>
+                    ),
+                  )}
+                </>
+              ) : undefined
+            }
+          >
+            {activeArea.caseStudy.modal.content && (
+              <p>{activeArea.caseStudy.modal.content}</p>
+            )}
+          </Modal>
         </Container>
       </Section>
 
-      {/* //! CONTATTI */}
       <Section variant="green" reveal="left">
         <Container>
           <SectionHeader
@@ -364,5 +351,5 @@ export function About() {
         </Container>
       </Section>
     </>
-  );
+  )
 }
