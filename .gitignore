@@ -13,6 +13,8 @@ node_modules
 dist
 dist-ssr
 *.local
+
+# Risorse multimediali gestite su server
 public/documents/
 public/videos/
 
