@@ -1,25 +1,23 @@
 import { useMemo, useState } from "react";
 
 import {
-  Badge,
   Button,
   Container,
   EmptyState,
-  Modal,
   Section,
   SectionHeader,
 } from "@/components/ui";
 
 import { workAreaConfig } from "@/data/workAreaConfig";
 import { formatTagLabel } from "@/utils/formatTagLabel";
-import { getTagColor } from "@/utils/getTagColor";
-import type { Work } from "@/types/work";
+import type { ArchiveItem } from "@/types/archiveItem";
 
 import { ArchiveFilters } from "../ArchiveFilters";
 import { WorkCard } from "../WorkCard";
+import { ArchiveDetailModal } from "../ArchiveDetailModal";
 import type { WorkArchiveProps } from "./WorkArchive.types";
 
-const WORKS_BATCH_SIZE = 12;
+const WORKS_BATCH_SIZE = 6;
 
 export function WorkArchive({
   items,
@@ -37,13 +35,15 @@ export function WorkArchive({
   const [search, setSearch] = useState("");
   const [area, setArea] = useState("");
   const [year, setYear] = useState("");
-  const [activeWork, setActiveWork] = useState<Work | null>(null);
+  const [activeWork, setActiveWork] = useState<ArchiveItem | null>(null);
   const [visibleCount, setVisibleCount] = useState(WORKS_BATCH_SIZE);
 
   const hasActiveFilters = search.trim() !== "" || area !== "" || year !== "";
 
   const areaOptions = useMemo(() => {
-    const availableAreas = new Set<string>(items.flatMap((work) => work.areas));
+    const availableAreas = new Set<string>(
+      items.flatMap((item) => item.kind === "work" ? item.areas : []),
+    );
 
     return Object.entries(workAreaConfig)
       .filter(([value]) => availableAreas.has(value))
@@ -70,15 +70,30 @@ export function WorkArchive({
       .filter(Boolean);
 
     return items.filter((work) => {
+      const specificText = work.kind === "work"
+        ? [
+            work.client,
+            work.fundingBody,
+            work.fundingProgram,
+            work.role,
+            work.originalTitle,
+            ...(work.references ?? []),
+            ...(work.partners ?? []),
+            ...work.areas,
+            ...work.areas.map((workArea) => workAreaConfig[workArea].label),
+            ...(work.tags ?? []),
+            ...(work.tags ?? []).map(formatTagLabel),
+          ]
+        : [work.location, work.context, work.relatedProject];
+
       const searchableText = [
         work.title,
+        work.summary,
         work.description,
-        work.client,
-        ...work.areas,
-        ...work.areas.map((workArea) => workAreaConfig[workArea].label),
-        ...(work.tags ?? []),
-        ...(work.tags ?? []).map(formatTagLabel),
+        work.period,
         String(work.year),
+        ...specificText,
+        ...(work.links ?? []).map((link) => link.label),
       ]
         .filter(Boolean)
         .join(" ")
@@ -89,12 +104,12 @@ export function WorkArchive({
       );
 
       const matchesArea =
-        !area || work.areas.some((workArea) => workArea === area);
+        !area || (work.kind === "work" && work.areas.some((workArea) => workArea === area));
 
       const matchesYear = !year || String(work.year) === year;
 
       return matchesSearch && matchesArea && matchesYear;
-    });
+    }).sort((a, b) => b.year - a.year);
   }, [items, search, area, year]);
 
   const visibleWorks = filteredWorks.slice(0, visibleCount);
@@ -130,7 +145,7 @@ export function WorkArchive({
           onSearchChange={(value) => updateFilter(setSearch, value)}
           area={area}
           onAreaChange={(value) => updateFilter(setArea, value)}
-          areaOptions={areaOptions}
+          areaOptions={items.some((item) => item.kind === "work") ? areaOptions : undefined}
           year={year}
           onYearChange={(value) => updateFilter(setYear, value)}
           yearOptions={yearOptions}
@@ -198,70 +213,10 @@ export function WorkArchive({
         )}
 
         {activeWork && (
-          <Modal
-            open
+          <ArchiveDetailModal
+            item={activeWork}
             onClose={() => setActiveWork(null)}
-            title={activeWork.title}
-            period={activeWork.period ?? String(activeWork.year)}
-            description={activeWork.description}
-            image={activeWork.image}
-            gallery={activeWork.images}
-            size="lg"
-          >
-            <div
-              className="mt-6 flex flex-wrap gap-2"
-              role="group"
-              aria-label="Aree del progetto"
-            >
-              {activeWork.areas.map((workArea) => {
-                const area = workAreaConfig[workArea];
-
-                return (
-                  <Badge
-                    key={workArea}
-                    color={area.color}
-                    variant="filled"
-                    className="text-xs tracking-wider uppercase"
-                  >
-                    {area.label}
-                  </Badge>
-                );
-              })}
-            </div>
-
-            {activeWork.tags && activeWork.tags.length > 0 && (
-              <div
-                className="mt-4 flex flex-wrap gap-2"
-                role="group"
-                aria-label="Tag del progetto"
-              >
-                {activeWork.tags.map((tag) => (
-                  <Badge
-                    key={tag}
-                    color={getTagColor(tag)}
-                    variant="outlined"
-                    className="text-sm"
-                  >
-                    <span className="sr-only">Tag: {formatTagLabel(tag)}</span>
-
-                    <span aria-hidden="true">#{tag}</span>
-                  </Badge>
-                ))}
-              </div>
-            )}
-
-            {activeWork.client && (
-              <div className="mt-6">
-                <p className="text-xs font-semibold uppercase tracking-[0.16em] text-site-soft">
-                  Committente
-                </p>
-
-                <p className="mt-1 text-sm font-medium text-site-muted">
-                  {activeWork.client}
-                </p>
-              </div>
-            )}
-          </Modal>
+          />
         )}
       </Container>
     </Section>

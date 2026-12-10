@@ -1,4 +1,4 @@
-import type { HTMLAttributes } from "react";
+import type { HTMLAttributes, ReactNode } from "react";
 
 export interface TimelineImage {
     src: string;
@@ -15,9 +15,11 @@ export interface TimelineItem {
     images?: TimelineImage[];
 }
 
-export interface TimelineProps
-    extends HTMLAttributes<HTMLElement> {
-    items: readonly TimelineItem[];
+export interface TimelineProps<T extends TimelineItem = TimelineItem>
+  extends HTMLAttributes<HTMLElement> {
+  items: readonly T[];
+  renderDetail?: (item: T, onClose: () => void) => ReactNode;
 
-    autoScrollSpeed?: number;
+  autoScrollSpeed?: number;
+  loop?: boolean;
 }

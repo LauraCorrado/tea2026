@@ -25,7 +25,7 @@ export function ArchiveFilters({
         grid
         gap-4
         md:grid-cols-2
-        xl:grid-cols-4
+        ${areaOptions && onAreaChange ? "xl:grid-cols-3" : "xl:grid-cols-2"}
 
         ${className}
       `}

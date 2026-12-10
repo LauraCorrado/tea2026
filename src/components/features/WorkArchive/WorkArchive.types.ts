@@ -1,9 +1,9 @@
 import type { ReactNode } from "react";
-import type { Work } from "@/types/work";
+import type { ArchiveItem } from "@/types/archiveItem";
 import type { SectionVariant } from "@/components/ui/Section/Section.types";
 
 export interface WorkArchiveProps {
-  items: readonly Work[];
+  items: readonly ArchiveItem[];
   id?: string;
   eyebrow?: string;
   title?: string;

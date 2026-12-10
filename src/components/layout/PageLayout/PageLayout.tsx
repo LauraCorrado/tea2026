@@ -1,6 +1,6 @@
 import { useEffect } from "react";
 import { Outlet, useNavigation, useMatches } from "react-router";
-import { Header, Footer, OptionBanner, BackToTop } from "@/components/layout";
+import { Header, Footer, OptionBanner, BackToTop, ScrollToTop } from "@/components/layout";
 import { LoadingState } from "@/components/ui";
 
 interface RouteHandle {
@@ -21,6 +21,7 @@ export function PageLayout() {
 
   return (
     <>
+     <ScrollToTop />
       <Header />
 
       <main className="pt-28">
