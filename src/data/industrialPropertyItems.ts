@@ -166,4 +166,18 @@ export const designs: IndustrialPropertyItem[] = [
         description:
             "Domanda N. 007694542 presentata il 14/02/2020. Certificato di registrazione N. 007694542-0001 del 14/02/2020.",
     },
+    {
+        type: "design",
+
+        typeLabel: "Design comunitario",
+
+        name: "Espositore",
+
+        number: "015160019-0001",
+
+        year: 2026,
+
+        description:
+            "Domanda N. 015160019 presentata il 20/11/2026. Certificato di registrazione N. 015160019-0001 del 20/11/2026.",
+    },
 ]
