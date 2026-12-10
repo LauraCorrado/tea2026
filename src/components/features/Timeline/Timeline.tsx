@@ -10,12 +10,14 @@ import type { TimelineItem, TimelineProps } from "./Timeline.types";
 
 const DRAG_THRESHOLD = 6;
 
-export function Timeline({
+export function Timeline<T extends TimelineItem>({
   items,
+  renderDetail,
   autoScrollSpeed = 25,
+  loop = true,
   className = "",
   ...props
-}: TimelineProps) {
+}: TimelineProps<T>) {
   const viewportRef = useRef<HTMLDivElement>(null);
   const setRef = useRef<HTMLDivElement>(null);
 
@@ -35,7 +37,7 @@ export function Timeline({
 
   const [isPointerDown, setIsPointerDown] = useState(false);
 
-  const [activeItem, setActiveItem] = useState<TimelineItem | null>(null);
+  const [activeItem, setActiveItem] = useState<T | null>(null);
 
   const isPaused = isHovered || isPointerDown || activeItem !== null;
 
@@ -108,7 +110,7 @@ export function Timeline({
     }, 0);
   }
 
-  function handleCardClick(item: TimelineItem) {
+  function handleCardClick(item: T) {
     if (suppressClickRef.current) {
       return;
     }
@@ -158,65 +160,81 @@ export function Timeline({
     }, 500);
   }
   useEffect(() => {
-    const viewportNode = viewportRef.current;
-    const setNode = setRef.current;
+  const viewportNode = viewportRef.current;
+  const setNode = setRef.current;
 
-    if (!viewportNode || !setNode) {
-      return;
-    }
+  if (!viewportNode || !setNode) {
+    return;
+  }
 
-    const viewport = viewportNode;
-    const set = setNode;
+  const viewport = viewportNode;
+  const set = setNode;
 
-    let frameId = 0;
-    let previousTime = performance.now();
+  let frameId = 0;
+  let previousTime = performance.now();
 
-    const loopWidth = set.offsetWidth;
+  const loopWidth = set.offsetWidth;
 
-    if (loopWidth > 0) {
-      viewport.scrollLeft = loopWidth * 2;
-    }
+  // Posizionamento iniziale
+  viewport.scrollLeft = loop ? loopWidth * 2 : 0;
 
-    function animate(time: number) {
-      const deltaTime = Math.min(time - previousTime, 50);
+  function animate(time: number) {
+    const deltaTime = Math.min(time - previousTime, 50);
 
-      previousTime = time;
+    previousTime = time;
 
-      currentSpeedRef.current +=
-        (targetSpeedRef.current - currentSpeedRef.current) * 0.04;
+    currentSpeedRef.current +=
+      (targetSpeedRef.current - currentSpeedRef.current) * 0.04;
 
-      if (
-        !isDraggingRef.current &&
-        !isManualScrollingRef.current &&
-        Math.abs(currentSpeedRef.current) > 0.01
-      ) {
-        viewport.scrollLeft += (currentSpeedRef.current * deltaTime) / 1000;
+    if (
+      !isDraggingRef.current &&
+      !isManualScrollingRef.current &&
+      Math.abs(currentSpeedRef.current) > 0.01
+    ) {
+      const distance =
+        (currentSpeedRef.current * deltaTime) / 1000;
+
+      if (loop) {
+        viewport.scrollLeft += distance;
+      } else {
+        const maxScroll =
+          viewport.scrollWidth - viewport.clientWidth;
+
+        viewport.scrollLeft = Math.max(
+          0,
+          Math.min(viewport.scrollLeft + distance, maxScroll),
+        );
       }
+    }
 
+    // Riposizionamento consentito soltanto in modalità loop
+    if (loop) {
       const currentLoopWidth = set.offsetWidth;
 
       if (currentLoopWidth > 0) {
         if (viewport.scrollLeft >= currentLoopWidth * 3) {
           viewport.scrollLeft -= currentLoopWidth;
         }
+
         if (viewport.scrollLeft <= currentLoopWidth) {
           viewport.scrollLeft += currentLoopWidth;
         }
       }
-
-      frameId = requestAnimationFrame(animate);
     }
 
     frameId = requestAnimationFrame(animate);
+  }
 
-    return () => {
-      cancelAnimationFrame(frameId);
+  frameId = requestAnimationFrame(animate);
 
-      if (manualScrollTimeoutRef.current !== null) {
-        window.clearTimeout(manualScrollTimeoutRef.current);
-      }
-    };
-  }, []);
+  return () => {
+    cancelAnimationFrame(frameId);
+
+    if (manualScrollTimeoutRef.current !== null) {
+      window.clearTimeout(manualScrollTimeoutRef.current);
+    }
+  };
+}, [loop])
 
   if (items.length === 0) {
     return null;
@@ -227,7 +245,7 @@ export function Timeline({
       <TimelineCard
         key={`${prefix}-${item.id}`}
         item={item}
-        onClick={handleCardClick}
+        onClick={() => handleCardClick(item)}
       />
     ));
   }
@@ -306,71 +324,31 @@ export function Timeline({
           }}
         >
           <div className="flex w-max">
-            <div
-              className="
-      flex
-      shrink-0
-      items-stretch
-      gap-5
-      pr-5
-    "
-            >
-              {renderItems("before-2")}
-            </div>
-
-            <div
-              className="
-      flex
-      shrink-0
-      items-stretch
-      gap-5
-      pr-5
-    "
-            >
-              {renderItems("before-1")}
-            </div>
-
-            <div
-              ref={setRef}
-              className="
-      flex
-      shrink-0
-      items-stretch
-      gap-5
-      pr-5
-    "
-            >
-              {renderItems("main")}
-            </div>
-
-            <div
-              className="
-      flex
-      shrink-0
-      items-stretch
-      gap-5
-      pr-5
-    "
-            >
-              {renderItems("after-1")}
-            </div>
-
-            <div
-              className="
-      flex
-      shrink-0
-      items-stretch
-      gap-5
-      pr-5
-    "
-            >
-              {renderItems("after-2")}
-            </div>
-          </div>
+  {(loop
+    ? ["before-2", "before-1", "main", "after-1", "after-2"]
+    : ["main"]
+  ).map((group) => (
+    <div
+      key={group}
+      ref={group === "main" ? setRef : undefined}
+      className="
+        flex
+        shrink-0
+        items-stretch
+        gap-5
+        pr-5
+      "
+    >
+      {renderItems(group)}
+    </div>
+  ))}
+</div>
         </div>
       </section>
 
-      {activeItem && (
+      {activeItem && (renderDetail ? (
+        renderDetail(activeItem, () => setActiveItem(null))
+      ) : (
         <Modal
           open
           onClose={() => setActiveItem(null)}
@@ -408,7 +386,7 @@ export function Timeline({
             </div>
           )}
         </Modal>
-      )}
+      ))}
     </>
   );
 }

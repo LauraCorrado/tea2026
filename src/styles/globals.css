@@ -292,6 +292,10 @@ input[type="search"]::-webkit-search-cancel-button {
   appearance: none;
 }
 
+#archivio-lavori {
+  scroll-margin-top: 7rem;
+}
+
 /* ! ACCESSIBILITA */
 /* Riduzione movimento */
 html[data-reduce-motion="true"] *,

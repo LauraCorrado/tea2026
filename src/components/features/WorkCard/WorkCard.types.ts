@@ -1,9 +1,9 @@
 import type { HTMLAttributes } from "react";
-import type { Work } from "@/types/work";
+import type { ArchiveItem } from "@/types/archiveItem";
 
 export interface WorkCardProps
   extends HTMLAttributes<HTMLElement> {
-  work: Work;
-  onOpen: (work: Work) => void;
+  work: ArchiveItem;
+  onOpen: (work: ArchiveItem) => void;
   showBadges?: boolean;
 }

@@ -1,17 +1,26 @@
-import { Timeline, WorkArchive } from "@/components/features";
 import {
+  Button,
   Container,
   PageHero,
   Section,
   SectionHeader,
   StatCounter,
 } from "@/components/ui";
+import { ArrowDown } from "lucide-react";
 import testHero from "@/assets/images/decorative/testHero.webp";
-import { works, workStats } from "@/data/works";
+import { works } from "@/data/works";
+import { workStats } from "@/data/workStats";
+import {
+  Timeline,
+  WorkArchive,
+  ArchiveDetailModal,
+} from "@/components/features";
 
-const archiveWorks = works.filter(
-  (work) => !work.tags?.includes("Sperimentazione"),
-);
+const TIMELINE_LIMIT = 6;
+
+const latestWorks = [...works]
+  .sort((a, b) => b.year - a.year)
+  .slice(0, TIMELINE_LIMIT);
 
 export function Works() {
   return (
@@ -83,29 +92,52 @@ export function Works() {
       </Section>
 
       {/* //! TIMELINE */}
-      <Section variant="alternative" reveal="left">
-        <Container size="lg">
-          <div className="px-4 sm:px-6 lg:px-8">
-            <SectionHeader
-              eyebrow="Timeline"
-              title="Lorem ipsum dolor sit amet"
-              description="Lorem ipsum dolor sit amet, consectetur adipiscing elit. Scorri la linea del tempo per esplorare i contenuti."
-            />
-          </div>
-
-          <Timeline
-            items={archiveWorks}
-            autoScrollSpeed={20}
-            className="mt-10"
-          />
-        </Container>
-      </Section>
-
-      {/* //! ARCHIVIO */}
-      <WorkArchive
-        items={archiveWorks}
-        description="Lorem ipsum dolor sit amet, consectetur adipiscing elit. Utilizza i filtri per esplorare i contenuti disponibili."
+<Section variant="alternative" reveal="left">
+  <Container size="lg">
+    <div className="px-4 sm:px-6 lg:px-8">
+      <SectionHeader
+        eyebrow="Timeline"
+        title="I nostri lavori più recenti"
+        description="Scopri alcuni dei nostri ultimi progetti e le attività che raccontano il nostro percorso di innovazione."
       />
+    </div>
+
+    <Timeline
+  items={latestWorks}
+  renderDetail={(item, onClose) => (
+    <ArchiveDetailModal
+      item={item}
+      onClose={onClose}
+    />
+  )}
+  autoScrollSpeed={20}
+  loop={false}
+  className="mt-10"
+/>
+
+    {works.length > TIMELINE_LIMIT && (
+      <div className="mt-10 flex justify-center">
+        <Button
+          as="a"
+          href="#archivio-lavori"
+          variant="secondary"
+          color="blue"
+          className="gap-2"
+        >
+          Vedi gli altri lavori
+          <ArrowDown size={18} aria-hidden="true" />
+        </Button>
+      </div>
+    )}
+  </Container>
+</Section>
+
+{/* //! ARCHIVIO */}
+<WorkArchive
+  id="archivio-lavori"
+  items={works}
+  description="Esplora il nostro archivio e scopri i progetti realizzati nel corso degli anni utilizzando il motore di ricerca e i filtri."
+/>
     </>
   );
 }

@@ -70,7 +70,7 @@ export function WorkCard({
             {work.year}
           </span>
 
-          {showBadges &&
+          {showBadges && work.kind === "work" &&
             work.areas.map((workArea) => {
               const area = workAreaConfig[workArea];
 
@@ -98,6 +98,12 @@ export function WorkCard({
           {work.title}
         </h3>
 
+        {work.kind === "experiment" && (
+          <p className="mt-2 text-sm font-medium text-site-muted">
+            {work.location}
+          </p>
+        )}
+
         <p
           className="
             mt-3
@@ -106,7 +112,7 @@ export function WorkCard({
             text-site-muted
           "
         >
-          {work.description}
+          {work.summary ?? work.description}
         </p>
 
         <div
@@ -122,7 +128,7 @@ export function WorkCard({
               pt-5
             "
           >
-            {showBadges && work.tags && work.tags.length > 0 && (
+            {showBadges && work.kind === "work" && work.tags && work.tags.length > 0 && (
               <div
                 className="
                     mb-5

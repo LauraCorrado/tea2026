@@ -20,11 +20,7 @@ import {
   type IndustrialPropertyItem,
 } from "@/data/industrialPropertyItems";
 
-import { works } from "@/data/works";
-
-const experimentalWorks = works.filter((work) =>
-  work.tags?.includes("Sperimentazione"),
-);
+import { experiments } from "@/data/experiments";
 
 interface PropertyAccordionGridProps {
   items: IndustrialPropertyItem[];
@@ -185,15 +181,14 @@ export function ResDev() {
 
       <WorkArchive
         id="progetti-ricerca"
-        items={experimentalWorks}
+        items={experiments}
         eyebrow="Archivio Ricerca & Sviluppo"
         variant="alternative"
         title="Sperimentazioni"
         description="TEA conduce attività di sperimentazione nel settore dei beni culturali, realizzando indagini e acquisizioni direttamente presso le sedi degli enti interessati."
-        searchLabel="Cerca una sperimentazione"
+        searchLabel="Cerca per nome"
         emptyTitle="Nessuna sperimentazione trovata"
         loadMoreLabel="Carica altre sperimentazioni"
-        showBadges={false}
       >
         <p
           className="
